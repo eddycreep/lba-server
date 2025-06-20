@@ -29,7 +29,7 @@ const databasePort: number = process.env.DATABASE_PORT
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
       entities: [Applicant, ServiceRequest],
-      synchronize: false,
+      synchronize: true,
       retryAttempts: 100,
       retryDelay: 2000,
       extra: {
