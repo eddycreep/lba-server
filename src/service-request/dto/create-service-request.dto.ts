@@ -3,13 +3,13 @@ import { InterestCategory } from "src/lib/interest-category.enums";
 
 export class CreateServiceRequestDto {
     @ApiProperty({
-        example: 'Customer first name',
+        example: 'Yanga',
         description: 'The name of the customer'
     })
     first_name: string;
 
     @ApiProperty({
-        example: 'Customer last name',
+        example: 'Ribsi',
         description: 'The last name of the customer'
     })
     last_name: string;

@@ -4,14 +4,14 @@ import { InterestCategory } from "src/lib/interest-category.enums";
 
 export class CreateApplicantDto {
     @ApiProperty({
-        example: 'Customer first name',
+        example: 'Yanga',
         description: 'The name of the customer'
     })
     @IsString()
     first_name: string;
 
     @ApiProperty({
-        example: 'Customer last name',
+        example: 'Ribisi',
         description: 'The last name of the customer'
     })
     @IsString()
