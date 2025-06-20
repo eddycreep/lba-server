@@ -15,7 +15,7 @@ async function bootstrap() {
   .setTitle('HouseHold Heroes Program')
   .setDescription('HouseHold Heroes API Documentation with detailed endpoints and schemas')
   .setVersion('1.0')
-  .addTag('Service Requests', 'Endpoints for customers to submit requests for household services such as babysitting, yard cleaning, pet sitting, and house sitting.')
+  .addTag('Service Request', 'Endpoints for customers to submit requests for household services such as babysitting, yard cleaning, pet sitting, and house sitting.')
   .addTag('Applicants', 'Endpoints for individuals to apply for service provider roles by submitting personal information and CVs.')
   .build();
 
