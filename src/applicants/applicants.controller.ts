@@ -13,24 +13,4 @@ export class ApplicantsController {
   createApplicant(@Body() createApplicantDto: CreateApplicantDto) {
     return this.applicantsService.createApplicant(createApplicantDto);
   }
-
-  // @Get()
-  // findAll() {
-  //   return this.applicantsService.findAll();
-  // }
-
-  // @Get(':id')
-  // findOne(@Param('id') id: string) {
-  //   return this.applicantsService.findOne(+id);
-  // }
-
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateApplicantDto: UpdateApplicantDto) {
-  //   return this.applicantsService.update(+id, updateApplicantDto);
-  // }
-
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.applicantsService.remove(+id);
-  // }
 }

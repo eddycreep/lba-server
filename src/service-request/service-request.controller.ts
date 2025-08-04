@@ -1,12 +1,16 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Get } from '@nestjs/common';
 import { ServiceRequestService } from './service-request.service';
 import { CreateServiceRequestDto } from './dto/create-service-request.dto';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { EmailService } from '../email/email.service';
 
 @ApiTags('Service Request')
 @Controller('service-request')
 export class ServiceRequestController {
-  constructor(private readonly serviceRequestService: ServiceRequestService) {}
+  constructor(
+    private readonly serviceRequestService: ServiceRequestService,
+    private readonly emailService: EmailService
+  ) {}
 
   @ApiOperation({ summary: 'Create customer service request' })
   @Post('create-service-request')
@@ -14,23 +18,14 @@ export class ServiceRequestController {
     return this.serviceRequestService.createServiceRequest(createServiceRequestDto);
   }
 
-  // @Get()
-  // findAll() {
-  //   return this.serviceRequestService.findAll();
-  // }
-
-  // @Get(':id')
-  // findOne(@Param('id') id: string) {
-  //   return this.serviceRequestService.findOne(+id);
-  // }
-
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateServiceRequestDto: UpdateServiceRequestDto) {
-  //   return this.serviceRequestService.update(+id, updateServiceRequestDto);
-  // }
-
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.serviceRequestService.remove(+id);
-  // }
+  @ApiOperation({ summary: 'Test email functionality by sending a test email' })
+  @Get('test-email')
+  async testEmail(): Promise<{ message: string }> {
+    try {
+      await this.emailService.sendTestEmail();
+      return { message: 'Test email sent successfully to yangacccorp@gmail.com' };
+    } catch (error) {
+      return { message: `Test email failed: ${error.message}` };
+    }
+  }
 }

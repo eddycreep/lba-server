@@ -31,20 +31,4 @@ export class ApplicantsService {
 			return response;
 		}
 	}
-
-  // findAll() {
-  //   return `This action returns all applicants`;
-  // }
-
-  // findOne(id: number) {
-  //   return `This action returns a #${id} applicant`;
-  // }
-
-  // update(id: number, updateApplicantDto: UpdateApplicantDto) {
-  //   return `This action updates a #${id} applicant`;
-  // }
-
-  // remove(id: number) {
-  //   return `This action removes a #${id} applicant`;
-  // }
 }

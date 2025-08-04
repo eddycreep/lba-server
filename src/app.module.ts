@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ServiceRequestModule } from './service-request/service-request.module';
 import { ApplicantsModule } from './applicants/applicants.module';
+import { EmailModule } from './email/email.module';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Applicant } from './applicants/entities/applicant.entity';
@@ -29,7 +30,7 @@ const databasePort: number = process.env.DATABASE_PORT
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
       entities: [Applicant, ServiceRequest],
-      synchronize: true,
+      synchronize: false,
       retryAttempts: 100,
       retryDelay: 2000,
       extra: {
@@ -38,7 +39,8 @@ const databasePort: number = process.env.DATABASE_PORT
     }),
 
     ServiceRequestModule, 
-    ApplicantsModule
+    ApplicantsModule,
+    EmailModule
   ],
   controllers: [AppController],
   providers: [AppService],
