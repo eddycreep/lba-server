@@ -96,3 +96,260 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+# Household Heroes Server (HHS)
+
+A NestJS TypeScript backend application for managing household service applicants with integrated Google Cloud Storage for CV document uploads.
+
+## Features
+
+- **Applicant Management**: Create and manage job applicants for household services
+- **CV Upload to Google Cloud Storage**: Seamless file upload functionality with automatic URL generation
+- **Service Request Management**: Handle customer service requests
+- **Email Integration**: Built-in email functionality
+- **MySQL Database**: Robust data persistence with TypeORM
+- **API Documentation**: Swagger/OpenAPI documentation available
+
+## CV Upload Process with Google Cloud Storage
+
+### How It Works
+
+1. **File Upload**: Clients send a multipart/form-data request with applicant details and CV file
+2. **Validation**: The system validates file type (PDF, DOC, DOCX, TXT) and size (max 5MB)
+3. **GCS Upload**: The CV file is uploaded to Google Cloud Storage with a unique filename
+4. **URL Generation**: A public URL is generated for the uploaded file
+5. **Database Storage**: The applicant record is saved with the GCS URL in the `cv` field
+6. **Response**: Success message is returned to the client
+
+### File Naming Convention
+
+Uploaded files follow this pattern:
+```
+applicant-cvs/{timestamp}_{firstName}_{lastName}_cv.{extension}
+```
+
+Example: `applicant-cvs/1703123456789_John_Doe_cv.pdf`
+
+### Supported File Types
+
+- **PDF**: `.pdf` (application/pdf)
+- **Microsoft Word**: `.doc` (application/msword)
+- **Microsoft Word (Modern)**: `.docx` (application/vnd.openxmlformats-officedocument.wordprocessingml.document)
+- **Plain Text**: `.txt` (text/plain)
+
+### File Size Limits
+
+- Maximum file size: **5MB**
+- Files exceeding this limit will be rejected with a 400 Bad Request error
+
+## Environment Variables
+
+Create a `.env` file in the root directory with the following variables:
+
+### Database Configuration
+```env
+DATABASE_HOST=localhost
+DATABASE_PORT=3306
+DATABASE_USER=your_db_user
+DATABASE_PASSWORD=your_db_password
+DATABASE_NAME=household_heroes
+```
+
+### Google Cloud Storage Configuration
+```env
+# Your Google Cloud Project ID
+GOOGLE_CLOUD_PROJECT_ID=your-gcp-project-id
+
+# Path to your Google Cloud Service Account JSON key file
+GOOGLE_CLOUD_KEY_FILE=path/to/your/service-account-key.json
+
+# Your Google Cloud Storage bucket name
+GOOGLE_CLOUD_STORAGE_BUCKET=your-gcs-bucket-name
+```
+
+### Application Messages
+```env
+SUCCESS_MESSAGE=Operation completed successfully
+NOT_FOUND_MESSAGE=Resource not found
+```
+
+## Google Cloud Setup
+
+### 1. Create a Google Cloud Project
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select an existing one
+3. Note your Project ID for the `GOOGLE_CLOUD_PROJECT_ID` environment variable
+
+### 2. Enable Google Cloud Storage API
+1. In the Cloud Console, go to APIs & Services > Library
+2. Search for "Cloud Storage API"
+3. Click "Enable"
+
+### 3. Create a Service Account
+1. Go to IAM & Admin > Service Accounts
+2. Click "Create Service Account"
+3. Give it a name (e.g., "hhs-storage-service")
+4. Grant the "Storage Object Admin" role
+5. Create and download the JSON key file
+6. Save the key file securely and reference its path in `GOOGLE_CLOUD_KEY_FILE`
+
+### 4. Create a Storage Bucket
+1. Go to Cloud Storage > Buckets
+2. Click "Create Bucket"
+3. Choose a globally unique name
+4. Select appropriate region/location
+5. Set access control to "Uniform" for easier management
+6. Use the bucket name for `GOOGLE_CLOUD_STORAGE_BUCKET`
+
+### 5. Configure Bucket Permissions (Optional)
+For public read access to uploaded files:
+1. Go to your bucket > Permissions
+2. Click "Grant Access"
+3. Add "allUsers" with "Storage Object Viewer" role
+
+## API Endpoints
+
+### Create Applicant with CV Upload
+
+**POST** `/applicants/create-applicant`
+
+**Content-Type**: `multipart/form-data`
+
+**Request Body**:
+- `first_name` (string, required): Applicant's first name
+- `last_name` (string, required): Applicant's last name  
+- `email` (string, required): Valid email address
+- `phone_number` (string, required): Phone number
+- `interest` (string, required): Service category of interest
+- `cv` (file, required): CV file (PDF, DOC, DOCX, or TXT)
+
+**Example Request** (using curl):
+```bash
+curl -X POST http://localhost:3000/applicants/create-applicant \
+  -F "first_name=John" \
+  -F "last_name=Doe" \
+  -F "email=john.doe@example.com" \
+  -F "phone_number=0712345678" \
+  -F "interest=yard cleaning" \
+  -F "cv=@/path/to/cv.pdf"
+```
+
+**Response**:
+```json
+{
+  "message": "Applicant created successfully"
+}
+```
+
+## Architecture Overview
+
+### Service Layer Architecture
+
+1. **ApplicantsController**: Handles HTTP requests and file upload validation
+2. **ApplicantsService**: Business logic for creating applicants and coordinating file uploads
+3. **GcsService**: Dedicated service for Google Cloud Storage operations
+4. **SharedModule**: Provides global services like GcsService across the application
+
+### Database Schema
+
+The `Applicant` entity includes:
+- `uid`: Primary key (auto-generated)
+- `first_name`: Applicant's first name
+- `last_name`: Applicant's last name
+- `email`: Email address (unique)
+- `phone_number`: Phone number (unique)
+- `interest`: Service category
+- `cv`: **URL of uploaded CV file in Google Cloud Storage**
+- `insertedAt`: Creation timestamp
+- `updatedAt`: Last modification timestamp
+
+### Error Handling
+
+The application handles various error scenarios:
+- **File validation errors**: Invalid file type or size
+- **Upload failures**: Network issues or GCS problems
+- **Database errors**: Constraint violations or connection issues
+- **Missing files**: CV file not provided in request
+
+## Development Setup
+
+### Prerequisites
+- Node.js (v16 or higher)
+- MySQL database
+- Google Cloud Platform account
+- npm or yarn package manager
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd hhs-server
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Set up environment variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+4. **Set up Google Cloud credentials**
+   - Download your service account key file
+   - Update `GOOGLE_CLOUD_KEY_FILE` path in `.env`
+
+5. **Run database migrations** (if applicable)
+   ```bash
+   npm run migration:run
+   ```
+
+6. **Start the development server**
+   ```bash
+   npm run start:dev
+   ```
+
+### API Documentation
+
+When the server is running, visit:
+- **Swagger UI**: `http://localhost:3000/api`
+- **API JSON**: `http://localhost:3000/api-json`
+
+## Security Considerations
+
+1. **File Validation**: Only specific file types are allowed
+2. **File Size Limits**: Prevents large file uploads that could impact performance
+3. **Unique File Names**: Timestamp-based naming prevents filename conflicts
+4. **Service Account Security**: Use least-privilege access for the GCS service account
+5. **Environment Variables**: Keep sensitive credentials in environment variables, not in code
+
+## Logging
+
+The application includes comprehensive logging:
+- File upload attempts and results
+- Applicant creation events
+- Error scenarios with detailed context
+- GCS operation outcomes
+
+Logs can be monitored for debugging and operational insights.
+
+## Production Deployment
+
+For production deployment:
+
+1. **Set appropriate environment variables**
+2. **Configure production database**
+3. **Set up proper GCS bucket policies**
+4. **Configure application monitoring**
+5. **Set up proper error tracking**
+6. **Implement backup strategies for both database and GCS**
+
+## Support
+
+For issues or questions regarding the CV upload functionality or Google Cloud Storage integration, please refer to:
+- [Google Cloud Storage Documentation](https://cloud.google.com/storage/docs)
+- [NestJS File Upload Documentation](https://docs.nestjs.com/techniques/file-upload)
+- Application logs for debugging specific issues

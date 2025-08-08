@@ -11,7 +11,6 @@ export class ServiceRequestService {
 
   	constructor(
 		@InjectRepository(ServiceRequest) private readonly serviceRequestRepository: Repository<ServiceRequest>,
-		private readonly emailService: EmailService
 	) {}
 
 	async createServiceRequest(createServiceRequestDto: CreateServiceRequestDto): Promise<{ message: string }> {
@@ -21,23 +20,6 @@ export class ServiceRequestService {
 
 			if (!serviceRequest) {
 				throw new NotFoundException(process.env.NOT_FOUND_MESSAGE);
-			}
-
-			// Send email notification to CEO after successful creation
-			try {
-				await this.emailService.sendCustomerRequestNotification({
-					customerFirstName: serviceRequest.first_name,
-					customerLastName: serviceRequest.last_name,
-					customerEmail: serviceRequest.email,
-					customerPhoneNumber: serviceRequest.phone_number,
-					customerInterest: serviceRequest.interest,
-					submissionTime: serviceRequest.insertedAt,
-				});
-				
-				this.logger.log(`Email notification sent for customer: ${serviceRequest.first_name} ${serviceRequest.last_name}`);
-			} catch (emailError) {
-				// Log email error but don't fail the service request creation
-				this.logger.error('Email notification failed but service request was created successfully', emailError);
 			}
 
 			const response = {
